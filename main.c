@@ -2,11 +2,27 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <inttypes.h>
+#include <assert.h> 
 #define TAM 5 
 #define INTERVALO_H 1
 #define TARIFA_CENTAVOS 97 
-#define MWH_POR_KWH 1000000
+#define MWH_POR_KWH 1000000LL
+
+  int32_t energia_mwh(const int32_t corrente_ma[], const int32_t tensao_volts[], int n) {
+    int32_t total = 0; 
+    for(int i = 0; i< n; i++){
+        total += (corrente_ma[i] * tensao_volts[i]) * INTERVALO_H;
+    }
+    return total;
+  }
+
 int main (void) {
+
+int32_t corrente_maT[2] = { 342, 340 }; 
+int32_t tensao_voltsT[2] = { 110, 127 };
+
+assert(energia_mwh(corrente_maT, tensao_voltsT, 2) == 80800);
+
 int64_t orcamento = 0;
 int lido = 0;
 
@@ -29,26 +45,20 @@ if(orcamento < TARIFA_CENTAVOS) {
 }
 
 
-int64_t corrente_ma[TAM] = { 342, 340, 350, 360, 350};
-int64_t tensao_volts[TAM] = { 110, 127, 115, 120, 130}; 
 
-int64_t contador_mwh = 0; 
+int32_t corrente_ma[TAM] = { 342, 340, 350, 360, 350};
+int32_t tensao_volts[TAM] = { 110, 127, 115, 120, 130}; 
 
-for (int i = 0; i < TAM ; i++){
 
-    int64_t energia = (corrente_ma[i] * tensao_volts[i]) * INTERVALO_H; // energia em mWh
-    contador_mwh += energia; // energia em mWh
+  int32_t consumo_mwh = energia_mwh(corrente_ma, tensao_volts, TAM);
+
 
   
-} 
-
-
-
- int64_t limite_mwh = (orcamento / TARIFA_CENTAVOS ) * MWH_POR_KWH; // limite em mWh
+ int64_t limite_mwh = (int64_t) (orcamento / TARIFA_CENTAVOS ) * MWH_POR_KWH; // limite em mWh
 
  
 
- if( contador_mwh > limite_mwh) {
+ if( consumo_mwh > limite_mwh) {
     printf("O consumo total de energia ultrapassa o limite de orçamento.\n");
  } else {
     printf("O consumo total de energia está dentro do limite de orçamento.\n");
@@ -56,7 +66,8 @@ for (int i = 0; i < TAM ; i++){
 
 
 
-printf("Valor total: %" PRId64 " mWh\n" , contador_mwh); 
+
+printf("Valor total: %" PRId32 " mWh\n" , consumo_mwh); 
 
 
 
